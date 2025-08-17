@@ -84,13 +84,15 @@ void WebotsPython::recv_fdm(const struct sitl_input &input)
       we re-send the servo packet every 0.1 seconds until we get a
       reply. This allows us to cope with some packet loss to the FDM
      */
-    while (socket_sitl.recv(&pkt, sizeof(pkt), 100) != sizeof(pkt)) {
+    while (socket_sitl.recv(&pkt, sizeof(pkt), 1000) != sizeof(pkt)) {
         send_servos(input);
         // Reset the timestamp after a long disconnection, also catch webots reset
         if (get_wall_time_us() > last_wall_time_us + WEBOTS_TIMEOUT_US) {
             last_timestamp = 0;
         }
     }
+
+    last_wall_time_us = get_wall_time_us(); 
 
     const double deltat = pkt.timestamp - last_timestamp;  // in seconds
     if (deltat < 0) {  // don't use old packet
