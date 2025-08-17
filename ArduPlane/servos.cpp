@@ -104,6 +104,13 @@ bool Plane::suppress_throttle(void)
         return false;
     }
 
+    if (plane.guided_state.last_forced_throttle_ms > 0)
+    {
+        // throttle is controlled externally, so don't suppress it
+        throttle_suppressed = false;
+        return false;
+    }
+
     bool gps_movement = (gps.status() >= AP_GPS::GPS_OK_FIX_2D && gps.ground_speed() >= 5);
     
     if ((control_mode == &mode_auto &&
