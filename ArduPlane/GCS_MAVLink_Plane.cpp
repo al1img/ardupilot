@@ -1015,12 +1015,12 @@ MAV_RESULT GCS_MAVLINK_Plane::handle_command_DO_VTOL_TRANSITION(const mavlink_co
 // this is called on receipt of a MANUAL_CONTROL packet and is
 // expected to call manual_override to override RC input on desired
 // axes.
-void GCS_MAVLINK_Plane::handle_manual_control_axes(const mavlink_manual_control_t &packet, const uint32_t tnow)
+void GCS_MAVLINK_Plane::handle_manual_control_axes(const mavlink_manual_control_t &packet, const uint32_t tnow, const uint8_t priority)
 {
-    manual_override(plane.channel_roll, packet.y, 1000, 2000, tnow);
-    manual_override(plane.channel_pitch, packet.x, 1000, 2000, tnow, true);
-    manual_override(plane.channel_throttle, packet.z, 0, 1000, tnow);
-    manual_override(plane.channel_rudder, packet.r, 1000, 2000, tnow);
+    manual_override(plane.channel_roll, packet.y, 1000, 2000, tnow, priority);
+    manual_override(plane.channel_pitch, packet.x, 1000, 2000, tnow, priority, true);
+    manual_override(plane.channel_throttle, packet.z, 0, 1000, tnow, priority);
+    manual_override(plane.channel_rudder, packet.r, 1000, 2000, tnow, priority);
 }
 
 void GCS_MAVLINK_Plane::handle_message(const mavlink_message_t &msg)

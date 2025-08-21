@@ -100,7 +100,7 @@ public:
     void       set_control_in(int16_t val) { control_in = val;}
 
     void       clear_override();
-    void       set_override(const uint16_t v, const uint32_t timestamp_ms);
+    void       set_override(const uint16_t v, const uint32_t timestamp_ms, const uint8_t priority = 0);
     bool       has_override() const;
 
     float    stick_mixing(const float servo_in);
@@ -538,6 +538,7 @@ private:
     // overrides
     uint16_t override_value;
     uint32_t last_override_time;
+    uint8_t override_priority;
 
     float pwm_to_angle() const;
     float pwm_to_angle_dz(uint16_t dead_zone) const;
@@ -628,7 +629,7 @@ public:
     static int16_t get_receiver_link_quality(void);                         // returns 0-100 % of last 100 packets received at receiver are valid
     bool read_input(void);                                             // returns true if new input has been read in
     static void clear_overrides(void);                                 // clears any active overrides
-    static void set_override(const uint8_t chan, const int16_t value, const uint32_t timestamp_ms = 0); // set a channels override value
+    static void set_override(const uint8_t chan, const int16_t value, const uint32_t timestamp_ms = 0, const uint8_t priority = 0); // set a channels override value
     static bool has_active_overrides(void);                            // returns true if there are overrides applied that are valid
 
     // returns a mask indicating which channels have overrides.  Bit 0

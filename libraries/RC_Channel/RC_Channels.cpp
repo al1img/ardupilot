@@ -135,11 +135,11 @@ uint16_t RC_Channels::get_override_mask(void) const
     return ret;
 }
 
-void RC_Channels::set_override(const uint8_t chan, const int16_t value, const uint32_t timestamp_ms)
+void RC_Channels::set_override(const uint8_t chan, const int16_t value, const uint32_t timestamp_ms, const uint8_t priority)
 {
     RC_Channels &_rc = rc();
     if (chan < NUM_RC_CHANNELS) {
-        _rc.channel(chan)->set_override(value, timestamp_ms);
+        _rc.channel(chan)->set_override(value, timestamp_ms, priority);
     }
 }
 

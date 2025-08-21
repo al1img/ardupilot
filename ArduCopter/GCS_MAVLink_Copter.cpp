@@ -898,16 +898,16 @@ void GCS_MAVLINK_Copter::handle_mount_message(const mavlink_message_t &msg)
 // this is called on receipt of a MANUAL_CONTROL packet and is
 // expected to call manual_override to override RC input on desired
 // axes.
-void GCS_MAVLINK_Copter::handle_manual_control_axes(const mavlink_manual_control_t &packet, const uint32_t tnow)
+void GCS_MAVLINK_Copter::handle_manual_control_axes(const mavlink_manual_control_t &packet, const uint32_t tnow, const uint8_t priority)
 {
     if (packet.z < 0) { // Copter doesn't do negative thrust
         return;
     }
 
-    manual_override(copter.channel_roll, packet.y, 1000, 2000, tnow);
-    manual_override(copter.channel_pitch, packet.x, 1000, 2000, tnow, true);
-    manual_override(copter.channel_throttle, packet.z, 0, 1000, tnow);
-    manual_override(copter.channel_yaw, packet.r, 1000, 2000, tnow);
+    manual_override(copter.channel_roll, packet.y, 1000, 2000, tnow, priority);
+    manual_override(copter.channel_pitch, packet.x, 1000, 2000, tnow, priority, true);
+    manual_override(copter.channel_throttle, packet.z, 0, 1000, tnow, priority);
+    manual_override(copter.channel_yaw, packet.r, 1000, 2000, tnow, priority);
 }
 
 // sanity check velocity or acceleration vector components are numbers

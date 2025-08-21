@@ -4106,8 +4106,8 @@ void GCS_MAVLINK::handle_command_ack(const mavlink_message_t &msg)
 // control of switch position and RC PWM values.
 void GCS_MAVLINK::handle_rc_channels_override(const mavlink_message_t &msg)
 {
-    if (!gcs().sysid_is_gcs(msg.sysid)) {
-        return; // Only accept control from our gcs
+    if(!gcs().sysid_is_gcs(msg.sysid) && msg.sysid != gcs().sysid_this_mav()) {
+        return; // Only accept control from our gcs or same system.
     }
 
     const uint32_t tnow = AP_HAL::millis();
@@ -4137,7 +4137,7 @@ void GCS_MAVLINK::handle_rc_channels_override(const mavlink_message_t &msg)
     for (uint8_t i=0; i<8; i++) {
         // Per MAVLink spec a value of UINT16_MAX means to ignore this field.
         if (override_data[i] != UINT16_MAX) {
-            RC_Channels::set_override(i, override_data[i], tnow);
+            RC_Channels::set_override(i, override_data[i], tnow, msg.compid == MAV_COMP_ID_ONBOARD_COMPUTER ? 255 : 0);
         }
     }
     for (uint8_t i=8; i<ARRAY_SIZE(override_data); i++) {
@@ -7310,7 +7310,7 @@ uint64_t GCS_MAVLINK::capabilities() const
 
 
 #if AP_RC_CHANNEL_ENABLED
-void GCS_MAVLINK::manual_override(RC_Channel *c, int16_t value_in, const uint16_t offset, const float scaler, const uint32_t tnow, const bool reversed)
+void GCS_MAVLINK::manual_override(RC_Channel *c, int16_t value_in, const uint16_t offset, const float scaler, const uint32_t tnow, const uint8_t priority, const bool reversed)
 {
     if (c == nullptr) {
         return;
@@ -7324,13 +7324,13 @@ void GCS_MAVLINK::manual_override(RC_Channel *c, int16_t value_in, const uint16_
         }
         override_value = radio_min + (radio_max - radio_min) * (value_in + offset) / scaler;
     }
-    c->set_override(override_value, tnow);
+    c->set_override(override_value, tnow, priority);
 }
 
 void GCS_MAVLINK::handle_manual_control(const mavlink_message_t &msg)
 {
-    if (!gcs().sysid_is_gcs(msg.sysid)) {
-        return; // only accept control from our gcs
+    if (!gcs().sysid_is_gcs(msg.sysid) && msg.sysid != gcs().sysid_this_mav()) {
+        return; // only accept control from our gcs or same system.
     }
 
     mavlink_manual_control_t packet;
@@ -7342,7 +7342,7 @@ void GCS_MAVLINK::handle_manual_control(const mavlink_message_t &msg)
 
     uint32_t tnow = AP_HAL::millis();
 
-    handle_manual_control_axes(packet, tnow);
+    handle_manual_control_axes(packet, tnow, msg.compid == MAV_COMP_ID_ONBOARD_COMPUTER ? 255 : 0);
 
     // a manual control message is considered to be a 'heartbeat'
     // from the ground station for failsafe purposes

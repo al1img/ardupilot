@@ -515,14 +515,21 @@ bool RC_Channel::in_min_dz() const
     return radio_in < radio_min + dead_zone;
 }
 
-void RC_Channel::set_override(const uint16_t v, const uint32_t timestamp_ms)
+void RC_Channel::set_override(const uint16_t v, const uint32_t timestamp_ms, const uint8_t priority)
 {
     if (!rc().gcs_overrides_enabled()) {
         return;
     }
 
+    if (has_override() && priority < override_priority) {
+        // do not override if we already have a higher or equal priority override
+        return;
+    }
+
     last_override_time = timestamp_ms != 0 ? timestamp_ms : AP_HAL::millis();
     override_value = v;
+    override_priority = priority;
+
     rc().new_override_received();
 }
 
@@ -530,6 +537,7 @@ void RC_Channel::clear_override()
 {
     last_override_time = 0;
     override_value = 0;
+    override_priority = 0;
 }
 
 bool RC_Channel::has_override() const
